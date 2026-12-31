@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^11",
+  "title": "Two-server cube PIR (CGKS d = 3) with exact costs at n = 10^11: C = 28,000 bits, L = 71,652 gates, S = n",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "For all integers l1, l2, l3 >= 2, the two-server cube PIR scheme of proof.md (Chor-Goldreich-Kushilevitz-Sudan, d = 3, covering code {000, 111}; database of n0 = l1 l2 l3 bits stored as is) is perfectly correct and perfectly private, and its per-server quantities S = n0, R = B = ceil(n0/w), U = n0, G_A = l1 l3 (2 l2 - 1) + l1 l2 (2 l3 - 1) + l1 (2 l3 - 1) + l3 (2 l1 - 1) + l2 (2 l1 - 1), G_P = 0, C_q = C_a = l1 + l2 + l3, and client gate counts G_Q = Q(l1, l2, l3) (procedure-defined by build_query in costs.py) and G_R = 3 (l1 + l2 + l3) - 1 match proof.md section 0 and costs.py.",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -14,59 +14,59 @@
         "size": "1e11",
         "kind": "theorem",
         "data": {
-          "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "family": "cube-xor-cgks",
+          "variant": "d3-faces",
+          "params": "integers l1, l2, l3 >= 2",
+          "costs_sha256": "5e537ec4c59803535e722a3ed0fb0eaf626f3c5b576b716403254d060410af57",
           "headline_point": {
-            "id": "m29D7",
-            "n0": "51143639040",
+            "id": "cube_4000_5000_5000",
+            "n0": "100000000000",
             "s1": [
-              "17592186044416",
-              "4090",
-              "4090",
-              "134021120",
-              "29",
-              "122644713046016",
-              "29",
-              "134021120"
+              "100000000000",
+              "3051758",
+              "3051758",
+              "100000000000",
+              "400079986000",
+              "0",
+              "14000",
+              "14000"
             ],
             "s2": [
-              "17592186044416",
-              "4090",
-              "4090",
-              "134021120",
-              "29",
-              "122644713046016",
-              "29",
-              "134021120"
+              "100000000000",
+              "3051758",
+              "3051758",
+              "100000000000",
+              "400079986000",
+              "0",
+              "14000",
+              "14000"
             ],
-            "gq": "3449",
-            "gr": "536088537",
+            "gq": "29653",
+            "gr": "41999",
             "kc": "p",
             "kp": "p"
           },
           "conversion": {
-            "kind": "copies",
-            "x": "m29D7",
+            "kind": "pad",
+            "x": "cube_4000_5000_5000",
             "y": "",
             "a": "1",
             "b": "1"
           },
           "exact_scores": {
-            "W": "268042298",
-            "S": "35184372088832",
-            "C": "268042269",
-            "L": "1072180636",
-            "P": "280473798180864"
+            "W": "500079992144",
+            "S": "100000000000",
+            "C": "28000",
+            "L": "71652",
+            "P": "100000000000"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 268042298 at n = 10^11 (copies of m29D7).",
+      "statement": "Server work W = 500079992144 at n = 10^11 (native point (l1, l2, l3) = (4000, 5000, 5000), n0 = 10^11, served as is).",
       "score": {
-        "numerator": "268042298",
+        "numerator": "500079992144",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +75,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 35184372088832 bits at n = 10^11 (copies of m29D7).",
+      "statement": "Per-server storage S = 100000000000 bits at n = 10^11 (native point (l1, l2, l3) = (4000, 5000, 5000), n0 = 10^11, served as is).",
       "score": {
-        "numerator": "35184372088832",
+        "numerator": "100000000000",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +86,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 268042269 bits at n = 10^11 (copies of m29D7).",
+      "statement": "Per-server communication C = 28000 bits at n = 10^11 (native point (l1, l2, l3) = (4000, 5000, 5000), n0 = 10^11, served as is).",
       "score": {
-        "numerator": "268042269",
+        "numerator": "28000",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +97,9 @@
       ]
     },
     {
-      "statement": "Client work L = 1072180636 gates at n = 10^11 (copies of m29D7).",
+      "statement": "Client work L = 71652 gates at n = 10^11 (native point (l1, l2, l3) = (4000, 5000, 5000), n0 = 10^11, served as is).",
       "score": {
-        "numerator": "1072180636",
+        "numerator": "71652",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +108,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 280473798180864 units at n = 10^11 (copies of m29D7).",
+      "statement": "Preprocessing P = 100000000000 units at n = 10^11 (native point (l1, l2, l3) = (4000, 5000, 5000), n0 = 10^11, served as is).",
       "score": {
-        "numerator": "280473798180864",
+        "numerator": "100000000000",
         "denominator": "1"
       },
       "evidence": [
@@ -123,7 +123,7 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Run small_case_test() (exhaustive end-to-end protocol test, exhaustive single-gate removability scans at small cases, decoder and query-circuit checks at the listed point) and emit the declared native point in the Docker sandbox.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -166,47 +166,47 @@
         "k": 11,
         "pts": [
           {
-            "id": "m29D7",
-            "n0": "51143639040",
+            "id": "cube_4000_5000_5000",
+            "n0": "100000000000",
             "s1": [
-              "17592186044416",
-              "4090",
-              "4090",
-              "134021120",
-              "29",
-              "122644713046016",
-              "29",
-              "134021120"
+              "100000000000",
+              "3051758",
+              "3051758",
+              "100000000000",
+              "400079986000",
+              "0",
+              "14000",
+              "14000"
             ],
             "s2": [
-              "17592186044416",
-              "4090",
-              "4090",
-              "134021120",
-              "29",
-              "122644713046016",
-              "29",
-              "134021120"
+              "100000000000",
+              "3051758",
+              "3051758",
+              "100000000000",
+              "400079986000",
+              "0",
+              "14000",
+              "14000"
             ],
-            "gq": "3449",
-            "gr": "536088537",
+            "gq": "29653",
+            "gr": "41999",
             "kc": "p",
             "kp": "p"
           }
         ],
         "conversion": {
-          "kind": "copies",
-          "x": "m29D7",
+          "kind": "pad",
+          "x": "cube_4000_5000_5000",
           "y": "",
           "a": "1",
           "b": "1"
         },
         "claimed_scores": {
-          "W": "268042298",
-          "S": "35184372088832",
-          "C": "268042269",
-          "L": "1072180636",
-          "P": "280473798180864"
+          "W": "500079992144",
+          "S": "100000000000",
+          "C": "28000",
+          "L": "71652",
+          "P": "100000000000"
         }
       }
     }
