@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^11",
+  "title": "Finite-difference two-server PIR (4 KiB records) with paired client reconstruction at n = 10^11",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies, paired client reconstruction of proof.md section 4.4) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py; in particular G_R = sum_{s=2..r} C(m,s) + w(3V(m,r) - 2) + 3(w - 1).",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -15,9 +15,9 @@
         "kind": "theorem",
         "data": {
           "family": "finite-differences",
-          "variant": "fd-table-4KiB",
+          "variant": "fd-table-4KiB-paired-client",
           "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "costs_sha256": "94f28986c691f741325fdd28b76af6854e7579ae4e4c8196951fac14a59f0441",
           "headline_point": {
             "id": "m29D7",
             "n0": "51143639040",
@@ -42,7 +42,7 @@
               "134021120"
             ],
             "gq": "3449",
-            "gr": "536088537",
+            "gr": "402100185",
             "kc": "p",
             "kp": "p"
           },
@@ -57,7 +57,7 @@
             "W": "268042298",
             "S": "35184372088832",
             "C": "268042269",
-            "L": "1072180636",
+            "L": "804203932",
             "P": "280473798180864"
           }
         }
@@ -97,9 +97,9 @@
       ]
     },
     {
-      "statement": "Client work L = 1072180636 gates at n = 10^11 (copies of m29D7).",
+      "statement": "Client work L = 804203932 gates at n = 10^11 (copies of m29D7, paired reconstruction).",
       "score": {
-        "numerator": "1072180636",
+        "numerator": "804203932",
         "denominator": "1"
       },
       "evidence": [
@@ -123,7 +123,7 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Run small_case_test() (exhaustive query-circuit test plus end-to-end protocol_test of the paired reconstruction), protocol_test() alone together with the exhaustive single-gate removability scan of the reconstruction circuit, and emit declared native points in the Docker sandbox.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -132,7 +132,8 @@
             "maxLength": 32,
             "enum": [
               "small_case_test",
-              "size"
+              "size",
+              "protocol_test"
             ]
           },
           "k": {
@@ -150,6 +151,10 @@
       "initial_inputs": [
         {
           "mode": "small_case_test",
+          "k": 11
+        },
+        {
+          "mode": "protocol_test",
           "k": 11
         },
         {
@@ -189,7 +194,7 @@
               "134021120"
             ],
             "gq": "3449",
-            "gr": "536088537",
+            "gr": "402100185",
             "kc": "p",
             "kp": "p"
           }
@@ -205,7 +210,7 @@
           "W": "268042298",
           "S": "35184372088832",
           "C": "268042269",
-          "L": "1072180636",
+          "L": "804203932",
           "P": "280473798180864"
         }
       }
