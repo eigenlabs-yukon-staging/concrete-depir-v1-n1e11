@@ -1,4 +1,4 @@
-"""Cost script of the starter submission: finite differences with 4 KiB records (rules.md revision 6.4).
+"""Cost script: finite differences with 4 KiB records and a paired (cheaper) client reconstruction (rules.md rev 6.4).
 
 Standard library only, exact integers, deterministic. It evaluates exactly the expressions of the cost theorem in
 proof.md (§5) and lists the native points of the submission. G_Q is a procedure-defined count (rules §3, §8): the
@@ -12,7 +12,9 @@ Parameters: m (number of variables), D (odd degree, 3 <= D <= m/2), k = w = 3276
       S = w 2^m,  R = B = V(m, r),  U = w V(m, r),  GA = m,  GP = w Z(m, D),  Cq = m,  Ca = w V(m, r)
     client:
       GQ = Q(m, D)                                       (index unranking plus m XORs, §4.3; counted by build_query)
-      GR = sum_{s=2..r} C(m, s) + w (4 V(m, r) - 3) + 3 (w - 1)
+      GR = sum_{s=2..r} C(m, s) + w (3 V(m, r) - 2) + 3 (w - 1)   (paired reconstruction, §4.4; the circuit is
+                                                                   built by build_reconstruct and tested end to end
+                                                                   by protocol_test)
     errors: perfect correctness, perfect privacy.
 """
 from itertools import combinations
@@ -806,6 +808,263 @@ def small_case_test(cases=SMALL_CASES, regime_cases=None, verbose=False):
             checked += 2 * m
     return checked
 
+# ----------------------------------------------------------------------------- reconstruction circuit (§4.4)
+def ball_sets(m, r):
+    """The sets E of [m] with |E| <= r, in the public order of proof.md §1: by size, then lexicographically."""
+    out = []
+    for s in range(r + 1):
+        out.extend(combinations(range(m), s))
+    return out
+
+
+def GR_formula(m, D, w=W):
+    """Closed form of proof.md §4.4: sum_{s=2..r} C(m, s) + w (3 V(m, r) - 2) + 3 (w - 1)."""
+    r = (D - 1) // 2
+    return sum(comb(m, s) for s in range(2, r + 1)) + w * (3 * V(m, r) - 2) + 3 * (w - 1)
+
+
+def build_reconstruct(m, D, w=W):
+    """The paired reconstruction circuit of proof.md §4.4.
+
+    Inputs (in this order): the client state v = 1_S (m wires) and c (log2 w wires, least significant first), then
+    server 1's answer A (V(m, r) blocks of w wires, blocks in ball order, bit t of a block = copy t), then server 2's
+    answer B in the same format.  Output: one wire, bit c of XOR_{E in ball} pi_E (A_E XOR B_E), pi_E = [E subset S].
+    Returns (circuit, v wires, c wires, A, B, output)."""
+    assert w >= 2 and w & (w - 1) == 0
+    r = (D - 1) // 2
+    lw = w.bit_length() - 1
+    c = Circuit()
+    v = [c.input() for _ in range(m)]
+    cw = [c.input() for _ in range(lw)]
+    ball = ball_sets(m, r)
+    A = [[c.input() for _ in range(w)] for _ in ball]
+    B = [[c.input() for _ in range(w)] for _ in ball]
+    pi = {}
+    for E in ball:                                   # predicates: one AND for every |E| >= 2
+        if len(E) == 0:
+            pi[E] = ONE
+        elif len(E) == 1:
+            pi[E] = v[E[0]]
+        else:
+            pi[E] = c.AND(pi[E[:-1]], v[E[-1]])
+    acc = None
+    for idx, E in enumerate(ball):
+        y = [c.XOR(a, b) for a, b in zip(A[idx], B[idx])]        # pair the two servers' blocks for E: w XORs
+        if not E:
+            acc = y                                               # pi_empty = 1: no mask
+        else:
+            acc = [c.XOR(acc[t], c.AND(pi[E], y[t])) for t in range(w)]   # mask and accumulate: 2w gates
+    items = [[u] for u in acc]                       # select bit c: the reference mux tree M(w, 1) = 3 (w - 1)
+    level = 0
+    while len(items) > 1:
+        items = [[c.MUX(cw[level], items[a][0], items[a + 1][0])] for a in range(0, len(items), 2)]
+        level += 1
+    return c, v, cw, A, B, items[0][0]
+
+
+_LOW = {}
+
+
+def _low_mask(p, m):
+    """The 2^m-bit integer with bit y set iff bit p of y is 0."""
+    if (p, m) not in _LOW:
+        sh = 1 << p
+        unit = (1 << sh) - 1                     # pattern of period 2 sh: sh ones, then sh zeros
+        period = 2 * sh
+        _LOW[(p, m)] = _rep_bits(unit, period, (1 << m) // period)
+    return _LOW[(p, m)]
+
+
+def _translate(table, e_mask, m):
+    """table is a 2^m-bit integer (bit y = value at y); return the table of y -> value at y XOR e_mask."""
+    for p in range(m):
+        if (e_mask >> p) & 1:
+            sh = 1 << p
+            low = _low_mask(p, m)
+            table = ((table & low) << sh) | ((table >> sh) & low)
+    return table
+
+
+def protocol_test(cases=None, verbose=False):
+    """End-to-end test of the scheme of proof.md §1 with the counted circuits, at small (m, D, w).
+
+    For each case and two pseudo-random databases of n0 = w C(m, D) bits: builds the stored table f_t(y) for all y
+    (directly from the definition f_t(y) = XOR_{T subset y, |T| = D} a^t_T), and for EVERY index i < n0 (or a
+    deterministic sample of indices for the largest case) and EVERY coin string z in {0,1}^m, forms both queries
+    q1 = z and q2 = z XOR 1_S, both servers' answers (the blocks at q_j XOR 1_E for E in the ball, in order), and
+    evaluates build_reconstruct on them (bit-sliced over z), asserting that the output equals x_i.  Also asserts
+    that the built reconstruction circuit has exactly GR_formula(m, D, w) gates feeding its output.  (The query
+    circuit build_query is tested exhaustively by small_case_test; here the client state v = 1_S is formed from the
+    directly enumerated colex subset.)"""
+    if cases is None:
+        cases = [(6, 3, 4, None), (7, 3, 8, None), (8, 3, 4, None), (9, 3, 2, None), (10, 5, 4, None),
+                 (11, 5, 2, None), (14, 7, 2, 256)]
+    checked = 0
+    for m, D, w, sample in cases:
+        r = (D - 1) // 2
+        ball = ball_sets(m, r)
+        c, v_w, c_w, A_w, B_w, out = build_reconstruct(m, D, w)
+        assert c.size([out]) == GR_formula(m, D, w), ("GR", m, D, w, c.size([out]), GR_formula(m, D, w))
+        subsets = colex_subsets(m, D)
+        n0 = w * len(subsets)
+        full = (1 << (1 << m)) - 1
+        z_cols = [0] * m                                       # bit z of z_cols[p] = z_p
+        for zv in range(1 << m):
+            for p in range(m):
+                if (zv >> p) & 1:
+                    z_cols[p] |= 1 << zv
+        for seed in (1, 2):
+            h = (0xD1B54A32D192ED03 * (seed + 7 * m + 131 * D + 17 * w)) & ((1 << 64) - 1)
+            x = []
+            for _ in range(n0):
+                h = (h * 6364136223846793005 + 1442695040888963407) & ((1 << 64) - 1)
+                x.append((h >> 33) & 1)
+            # stored tables: tab[t] has bit y = f_t(y)
+            tab = [0] * w
+            for y in range(1 << m):
+                ys = [p for p in range(m) if (y >> p) & 1]
+                if len(ys) < D:
+                    continue
+                for T in combinations(ys, D):
+                    rank = sum(comb(ct, t + 1) for t, ct in enumerate(T))
+                    for t in range(w):
+                        if x[w * rank + t]:
+                            tab[t] ^= 1 << y
+            idx_list = range(n0) if sample is None else sorted({(k * 2654435761 + seed) % n0 for k in range(sample)})
+            for i in idx_list:
+                cpy, rank = i % w, i // w
+                S = subsets[rank]
+                smask = sum(1 << p for p in S)
+                cols = {}
+                for p in range(m):
+                    cols[v_w[p]] = full if p in S else 0
+                for j in range(len(c_w)):
+                    cols[c_w[j]] = full if (cpy >> j) & 1 else 0
+                for e_idx, E in enumerate(ball):
+                    emask = sum(1 << p for p in E)
+                    for t in range(w):
+                        cols[A_w[e_idx][t]] = _translate(tab[t], emask, m)            # f_t(z XOR 1_E)
+                        cols[B_w[e_idx][t]] = _translate(tab[t], emask ^ smask, m)    # f_t(z XOR 1_S XOR 1_E)
+                outs, _ = evaluate_sliced(c, [cols[u] for u in c.inputs] + [full], [out])
+                got = outs[0] & full
+                assert got == (full if x[i] else 0), ("protocol", m, D, w, seed, i)
+                checked += 1 << m
+    if verbose:
+        print("protocol_test executions checked:", checked)
+    return checked
+
+
+def _protocol_columns(m, D, w, seeds, c, v_w, c_w, A_w, B_w):
+    """Bit-sliced input columns of build_reconstruct over ALL executions (every index, every z, each database seed),
+    concatenated; returns (columns in c.inputs order, expected output column, width)."""
+    r = (D - 1) // 2
+    ball = ball_sets(m, r)
+    subsets = colex_subsets(m, D)
+    n0 = w * len(subsets)
+    blk = 1 << m
+    full = (1 << blk) - 1
+    cols = {u: [] for u in c.inputs}
+    want = []
+    for seed in seeds:
+        h = (0xD1B54A32D192ED03 * (seed + 7 * m + 131 * D + 17 * w)) & ((1 << 64) - 1)
+        x = []
+        for _ in range(n0):
+            h = (h * 6364136223846793005 + 1442695040888963407) & ((1 << 64) - 1)
+            x.append((h >> 33) & 1)
+        tab = [0] * w
+        for y in range(blk):
+            ys = [p for p in range(m) if (y >> p) & 1]
+            for T in combinations(ys, D):
+                rank = sum(comb(ct, t + 1) for t, ct in enumerate(T))
+                for t in range(w):
+                    if x[w * rank + t]:
+                        tab[t] ^= 1 << y
+        for i in range(n0):
+            cpy, rank = i % w, i // w
+            S = subsets[rank]
+            smask = sum(1 << p for p in S)
+            for p in range(m):
+                cols[v_w[p]].append(full if p in S else 0)
+            for j in range(len(c_w)):
+                cols[c_w[j]].append(full if (cpy >> j) & 1 else 0)
+            for e_idx, E in enumerate(ball):
+                emask = sum(1 << p for p in E)
+                for t in range(w):
+                    cols[A_w[e_idx][t]].append(_translate(tab[t], emask, m))
+                    cols[B_w[e_idx][t]].append(_translate(tab[t], emask ^ smask, m))
+            want.append(full if x[i] else 0)
+
+    def cat(chunks):
+        out = 0
+        for ch in reversed(chunks):
+            out = (out << blk) | ch
+        return out
+    width = blk * len(want)
+    return [cat(cols[u]) for u in c.inputs], cat(want), width
+
+
+def reconstruct_removable_scan(cases=((6, 3, 4, (1, 2, 3)), (7, 3, 2, (1, 2, 3)), (8, 3, 8, (1, 2, 3)),
+                                      (10, 5, 2, (1,)))):
+    """Exhaustive single-gate replacement scan of build_reconstruct (rules §5 kind 3, the {0, 1, a, ~a, b, ~b}
+    standard): for every gate feeding the output and every replacement of its output by a constant, one of its two
+    inputs, or a negation of one of them, re-evaluates the circuit on ALL executions (every index, every coin string
+    z, the given pseudo-random databases) and records the gate if the output never changes.  Also asserts the
+    unmodified circuit outputs x_i on every execution.  Returns the list of removable (case, gate, replacement)
+    (expected empty) and the number of gates scanned."""
+    found, scanned = [], 0
+    for m, D, w, seeds in cases:
+        c, v_w, c_w, A_w, B_w, out = build_reconstruct(m, D, w)
+        columns, want, width = _protocol_columns(m, D, w, seeds, c, v_w, c_w, A_w, B_w)
+        mask = (1 << width) - 1
+        base = {ZERO: 0, ONE: mask}
+        for wire, col in zip(c.inputs, columns):
+            base[wire] = col
+        reach, stack = set(), [out]
+        while stack:
+            u = stack.pop()
+            if u < 0 or u in reach:
+                continue
+            reach.add(u)
+            nd = c.nodes[u]
+            if nd[0] == "g":
+                stack += [nd[2], nd[3]]
+            elif nd[0] == "not":
+                stack.append(nd[1])
+
+        ref = dict(base)                                   # unmodified values of every node
+        for i, nd in enumerate(c.nodes):
+            if nd[0] == "g":
+                ref[i] = _slice(nd[1], ref[nd[2]], ref[nd[3]], mask)
+            elif nd[0] == "not":
+                ref[i] = ~ref[nd[1]] & mask
+
+        def run(override_node, override_val):
+            """Output with node override_node's value replaced; nodes before it keep their values (topological)."""
+            val = dict(ref)
+            val[override_node] = override_val(val)
+            for i in range(override_node + 1, len(c.nodes)):
+                nd = c.nodes[i]
+                if nd[0] == "g":
+                    val[i] = _slice(nd[1], val[nd[2]], val[nd[3]], mask)
+                elif nd[0] == "not":
+                    val[i] = ~val[nd[1]] & mask
+            return val[out]
+        assert ref[out] == want, ("reconstruct", m, D, w)
+        gates = [u for u in sorted(reach) if c.nodes[u][0] in ("g", "not")]
+        for g in gates:
+            nd = c.nodes[g]
+            ins = [nd[2], nd[3]] if nd[0] == "g" else [nd[1]]
+            reps = [("0", lambda val: 0), ("1", lambda val: mask)]   # the {0, 1, a, ~a, b, ~b} replacements
+            for a in ins:
+                reps.append(("in%d" % a, lambda val, a=a: val[a]))
+                reps.append(("not_in%d" % a, lambda val, a=a: ~val[a] & mask))
+            for name, fn in reps:
+                if run(g, fn) == want:
+                    found.append(((m, D, w), g, name))
+            scanned += 1
+    return found, scanned
+
+
 # ----------------------------------------------------------------------------- the cost theorem (§5)
 def point(m, D, w=W):
     if D % 2 == 0 or D < 3 or 2 * D > m:
@@ -813,7 +1072,7 @@ def point(m, D, w=W):
     r = (D - 1) // 2
     v = V(m, r)
     server = dict(S=w * 2 ** m, R=v, B=v, U=w * v, GA=m, GP=w * Z(m, D), Cq=m, Ca=w * v)
-    GR = sum(comb(m, s) for s in range(2, r + 1)) + w * (4 * v - 3) + 3 * (w - 1)
+    GR = GR_formula(m, D, w)
     return dict(family="finite-differences", variant="fd-table-4KiB", params=dict(m=m, D=D, k=w),
                 source_stated=True, n0=w * comb(m, D), servers=[dict(server), dict(server)],
                 GQ=Q(m, D), GR=GR, kc="perfect", kp="perfect")
@@ -827,8 +1086,25 @@ PARAMS = [(16, 5), (20, 7), (23, 5), (23, 9), (27, 11), (29, 5), (29, 7), (32, 1
           (53, 23), (56, 17), (56, 25), (60, 19), (61, 27), (64, 21), (65, 29), (66, 21), (70, 23), (74, 25)]
 
 
+# Five further instances, used by the nominated direct sums at n = 10^11 (proof.md §6).
+PARAMS_SUMS = [(27, 5), (31, 7), (22, 7), (24, 9), (26, 9)]
+PARAMS = PARAMS + [pd for pd in PARAMS_SUMS if pd not in PARAMS]
+
+# Nominated direct sums (rules §5.3), (n, X, a, Y, b) with a n_X + b n_Y >= n:
+#   10^11: 6 copies of (27, 5) + 1 copy of (31, 7)   -- the headline: fewest W found within the cap 10^14 (S = 967.6 n)
+#   10^11: 3 copies of (22, 7) + 2 copies of (24, 9)  -- fewest W found within S <= 16 n             (S = 15.1 n)
+NOMINATIONS = [
+    dict(n=10 ** 11, X="m27D5", a=6, Y="m31D7", b=1),
+    dict(n=10 ** 11, X="m22D7", a=3, Y="m24D9", b=2),
+]
+
+
 def native_points(grid_sizes=None, cap=None, w=W):
     return [point(m, D, w) for m, D in PARAMS]
+
+
+def nominations(k=None):
+    return [dict(nm) for nm in NOMINATIONS if k is None or nm["n"] == 10 ** k]
 # --- Yukon llm-verifier Docker initial_runs entrypoint (stdin JSON -> stdout JSON) ---
 def _yukon_entrypoint():
     import json as _json, sys as _sys
@@ -843,9 +1119,17 @@ def _yukon_entrypoint():
         return
     req = _json.loads(raw)
     mode = req.get("mode")
-    if mode == "small_case_test":
+    if mode == "protocol_test":
+        checked = protocol_test()
+        found, scanned = reconstruct_removable_scan()
+        assert not found, ("removable gates in build_reconstruct", found[:8])
+        print(_json.dumps({"mode": "protocol_test", "passed": True, "checked": checked,
+                           "reconstruct_gates_scanned": scanned, "reconstruct_removable": len(found),
+                           "GR_29_7": GR_formula(29, 7)}))
+    elif mode == "small_case_test":
         checked = small_case_test()
-        out = {"mode": "small_case_test", "passed": True, "checked": checked}
+        checked_protocol = protocol_test()
+        out = {"mode": "small_case_test", "passed": True, "checked": checked, "protocol_checked": checked_protocol}
         bcr = globals().get("branch_coverage_report")
         if callable(bcr):
             rows = bcr()
@@ -867,7 +1151,9 @@ def _yukon_entrypoint():
                 "kc": "p" if p["kc"] == "perfect" else str(p["kc"]),
                 "kp": "p" if p["kp"] == "perfect" else str(p["kp"]),
             })
-        print(_json.dumps({"mode": "size", "k": k, "count": len(out), "pts": out}))
+        noms = [{"n": str(nm["n"]), "X": nm["X"], "a": str(nm["a"]), "Y": nm["Y"], "b": str(nm["b"])}
+                for nm in nominations(k)]
+        print(_json.dumps({"mode": "size", "k": k, "count": len(out), "pts": out, "nominations": noms}))
     else:
         raise ValueError(f"unknown mode: {mode}")
 
