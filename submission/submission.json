@@ -1,215 +1,238 @@
 {
-  "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^11",
-  "claims": [
-    {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
-      "evidence": [
-        "proof.md",
-        "costs.py"
+ "version": 1,
+ "title": "Paired labels for Shared-ball multi-group finite-difference two-server PIR at n = 10^11",
+ "claims": [
+  {
+   "statement": "For the single parameter tuple (m, D, a, g) = (22, 5, 0, 7), k = 32768 and G = 128, the two-server shared-ball multi-group finite-difference PIR scheme of proof.md is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md Theorem 1 and costs.py exactly.",
+   "evidence": [
+    "proof.md",
+    "costs.py"
+   ],
+   "structured": {
+    "version": "cdp1",
+    "rules": "rev6.4",
+    "size": "1e11",
+    "kind": "theorem",
+    "data": {
+     "family": "shared-ball-finite-differences",
+     "variant": "multi-group XOR cancellation, power-of-two groups, aligned 4 KiB records and direct paired labels",
+     "params": "(m, D, a, g) = (22, 5, 0, 7), k = 32768 and G = 128",
+     "costs_sha256": "23718eb00b9f42c12abb6ec4427ab9226ba84cd00085b4fb9a16b9d12713ed42",
+     "headline_point": {
+      "id": "sbfd_m22D5f1G2p7",
+      "n0": "110452801536",
+      "s1": [
+       "17592186044416",
+       "32512",
+       "32512",
+       "1065353216",
+       "1057032960",
+       "87217636638720",
+       "2816",
+       "8323072"
       ],
-      "structured": {
-        "version": "cdp1",
-        "rules": "rev6.4",
-        "size": "1e11",
-        "kind": "theorem",
-        "data": {
-          "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
-          "headline_point": {
-            "id": "m29D7",
-            "n0": "51143639040",
-            "s1": [
-              "17592186044416",
-              "4090",
-              "4090",
-              "134021120",
-              "29",
-              "122644713046016",
-              "29",
-              "134021120"
-            ],
-            "s2": [
-              "17592186044416",
-              "4090",
-              "4090",
-              "134021120",
-              "29",
-              "122644713046016",
-              "29",
-              "134021120"
-            ],
-            "gq": "3449",
-            "gr": "536088537",
-            "kc": "p",
-            "kp": "p"
-          },
-          "conversion": {
-            "kind": "copies",
-            "x": "m29D7",
-            "y": "",
-            "a": "1",
-            "b": "1"
-          },
-          "exact_scores": {
-            "W": "268042298",
-            "S": "35184372088832",
-            "C": "268042269",
-            "L": "1072180636",
-            "P": "280473798180864"
-          }
-        }
-      }
-    },
-    {
-      "statement": "Server work W = 268042298 at n = 10^11 (copies of m29D7).",
-      "score": {
-        "numerator": "268042298",
-        "denominator": "1"
-      },
-      "evidence": [
-        "proof.md",
-        "costs.py"
-      ]
-    },
-    {
-      "statement": "Per-server storage S = 35184372088832 bits at n = 10^11 (copies of m29D7).",
-      "score": {
-        "numerator": "35184372088832",
-        "denominator": "1"
-      },
-      "evidence": [
-        "proof.md",
-        "costs.py"
-      ]
-    },
-    {
-      "statement": "Per-server communication C = 268042269 bits at n = 10^11 (copies of m29D7).",
-      "score": {
-        "numerator": "268042269",
-        "denominator": "1"
-      },
-      "evidence": [
-        "proof.md",
-        "costs.py"
-      ]
-    },
-    {
-      "statement": "Client work L = 1072180636 gates at n = 10^11 (copies of m29D7).",
-      "score": {
-        "numerator": "1072180636",
-        "denominator": "1"
-      },
-      "evidence": [
-        "proof.md",
-        "costs.py"
-      ]
-    },
-    {
-      "statement": "Preprocessing P = 280473798180864 units at n = 10^11 (copies of m29D7).",
-      "score": {
-        "numerator": "280473798180864",
-        "denominator": "1"
-      },
-      "evidence": [
-        "proof.md",
-        "costs.py"
-      ]
+      "s2": [
+       "17592186044416",
+       "32512",
+       "32512",
+       "1065353216",
+       "1057032960",
+       "87217636638720",
+       "2816",
+       "8323072"
+      ],
+      "gq": "190196",
+      "gr": "25002212",
+      "kc": "p",
+      "kp": "p"
+     },
+     "conversion": {
+      "kind": "pad",
+      "x": "sbfd_m22D5f1G2p7",
+      "y": "",
+      "a": "1",
+      "b": "1"
+     },
+     "exact_scores": {
+      "W": "2122386176",
+      "S": "17592186044416",
+      "C": "8325888",
+      "L": "25192408",
+      "P": "104809822683136"
+     }
     }
-  ],
-  "experiments": [
-    {
-      "id": "run_costs",
-      "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
-      "input_schema": {
-        "type": "object",
-        "properties": {
-          "mode": {
-            "type": "string",
-            "maxLength": 32,
-            "enum": [
-              "small_case_test",
-              "size"
-            ]
-          },
-          "k": {
-            "type": "integer",
-            "minimum": 9,
-            "maximum": 24
-          }
-        },
-        "required": [
-          "mode",
-          "k"
-        ],
-        "additionalProperties": false
-      },
-      "initial_inputs": [
-        {
-          "mode": "small_case_test",
-          "k": 11
-        },
-        {
-          "mode": "size",
-          "k": 11
-        }
+   }
+  },
+  {
+   "statement": "Server work W = 2122386176 at n = 10^11 (pad of sbfd_m22D5f1G2p7).",
+   "score": {
+    "numerator": "2122386176",
+    "denominator": "1"
+   },
+   "evidence": [
+    "proof.md",
+    "costs.py"
+   ]
+  },
+  {
+   "statement": "Per-server storage S = 17592186044416 bits at n = 10^11 (pad of sbfd_m22D5f1G2p7).",
+   "score": {
+    "numerator": "17592186044416",
+    "denominator": "1"
+   },
+   "evidence": [
+    "proof.md",
+    "costs.py"
+   ]
+  },
+  {
+   "statement": "Per-server communication C = 8325888 bits at n = 10^11 (pad of sbfd_m22D5f1G2p7).",
+   "score": {
+    "numerator": "8325888",
+    "denominator": "1"
+   },
+   "evidence": [
+    "proof.md",
+    "costs.py"
+   ]
+  },
+  {
+   "statement": "Client work L = 25192408 gates at n = 10^11 (pad of sbfd_m22D5f1G2p7).",
+   "score": {
+    "numerator": "25192408",
+    "denominator": "1"
+   },
+   "evidence": [
+    "proof.md",
+    "costs.py"
+   ]
+  },
+  {
+   "statement": "Preprocessing P = 104809822683136 units at n = 10^11 (pad of sbfd_m22D5f1G2p7).",
+   "score": {
+    "numerator": "104809822683136",
+    "denominator": "1"
+   },
+   "evidence": [
+    "proof.md",
+    "costs.py"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "run_costs",
+   "source": "costs.py",
+   "purpose": "Run small_case_test() and emit the native point and exact converted scores.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "mode": {
+      "type": "string",
+      "maxLength": 32,
+      "enum": [
+       "small_case_test",
+       "size",
+       "certify"
       ]
-    }
-  ],
-  "checks": [
+     },
+     "k": {
+      "type": "integer",
+      "minimum": 9,
+      "maximum": 24
+     },
+     "part": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 7
+     },
+     "parts": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+     }
+    },
+    "required": [
+     "mode",
+     "k",
+     "part",
+     "parts"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
     {
-      "check": "depir_point",
-      "inputs": {
-        "k": 11,
-        "pts": [
-          {
-            "id": "m29D7",
-            "n0": "51143639040",
-            "s1": [
-              "17592186044416",
-              "4090",
-              "4090",
-              "134021120",
-              "29",
-              "122644713046016",
-              "29",
-              "134021120"
-            ],
-            "s2": [
-              "17592186044416",
-              "4090",
-              "4090",
-              "134021120",
-              "29",
-              "122644713046016",
-              "29",
-              "134021120"
-            ],
-            "gq": "3449",
-            "gr": "536088537",
-            "kc": "p",
-            "kp": "p"
-          }
-        ],
-        "conversion": {
-          "kind": "copies",
-          "x": "m29D7",
-          "y": "",
-          "a": "1",
-          "b": "1"
-        },
-        "claimed_scores": {
-          "W": "268042298",
-          "S": "35184372088832",
-          "C": "268042269",
-          "L": "1072180636",
-          "P": "280473798180864"
-        }
-      }
+     "mode": "small_case_test",
+     "k": 11,
+     "part": 0,
+     "parts": 1
+    },
+    {
+     "mode": "size",
+     "k": 11,
+     "part": 0,
+     "parts": 1
+    },
+    {
+     "mode": "certify",
+     "k": 11,
+     "part": 0,
+     "parts": 1
     }
-  ],
-  "prior_results": []
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "check": "depir_point",
+   "inputs": {
+    "k": 11,
+    "pts": [
+     {
+      "id": "sbfd_m22D5f1G2p7",
+      "n0": "110452801536",
+      "s1": [
+       "17592186044416",
+       "32512",
+       "32512",
+       "1065353216",
+       "1057032960",
+       "87217636638720",
+       "2816",
+       "8323072"
+      ],
+      "s2": [
+       "17592186044416",
+       "32512",
+       "32512",
+       "1065353216",
+       "1057032960",
+       "87217636638720",
+       "2816",
+       "8323072"
+      ],
+      "gq": "190196",
+      "gr": "25002212",
+      "kc": "p",
+      "kp": "p"
+     }
+    ],
+    "conversion": {
+     "kind": "pad",
+     "x": "sbfd_m22D5f1G2p7",
+     "y": "",
+     "a": "1",
+     "b": "1"
+    },
+    "claimed_scores": {
+     "W": "2122386176",
+     "S": "17592186044416",
+     "C": "8325888",
+     "L": "25192408",
+     "P": "104809822683136"
+    }
+   }
+  }
+ ],
+ "prior_results": []
 }
