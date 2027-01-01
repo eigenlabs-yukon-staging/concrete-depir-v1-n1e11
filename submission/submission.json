@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^11",
+  "title": "Affine and rectangular pair covers at n = 10^11",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "Only for h=15,a=37,e=3,b=296,d=7,t=1,Q=307,c=73,w=32768,n0=101147415040 the protocol in proof.md is perfectly correct and perfectly private for each single server, with exactly the costs in costs.py.",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -14,59 +14,59 @@
         "size": "1e11",
         "kind": "theorem",
         "data": {
-          "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "family": "lift-pairs",
+          "variant": "lift-pairs-11",
+          "params": "h=15,a=37,e=3,b=296,d=7,t=1,Q=307,c=73,w=32768,n0=101147415040",
+          "costs_sha256": "15b39b2e088556dc91b92534602a5cf714ae5085d45363d7c5573773b9f2aa20",
           "headline_point": {
-            "id": "m29D7",
-            "n0": "51143639040",
+            "id": "lift-pairs-11",
+            "n0": "101147415040",
             "s1": [
-              "17592186044416",
-              "4090",
-              "4090",
-              "134021120",
-              "29",
-              "122644713046016",
-              "29",
-              "134021120"
+              "98630501396816",
+              "104239",
+              "104239",
+              "3219048840",
+              "3219017760",
+              "162609196545040",
+              "4440",
+              "31080"
             ],
             "s2": [
-              "17592186044416",
-              "4090",
-              "4090",
-              "134021120",
-              "29",
-              "122644713046016",
-              "29",
-              "134021120"
+              "98630501396816",
+              "104239",
+              "104239",
+              "3219048840",
+              "3219017760",
+              "162609196545040",
+              "4440",
+              "31080"
             ],
-            "gq": "3449",
-            "gr": "536088537",
+            "gq": "32787",
+            "gr": "93246",
             "kc": "p",
             "kp": "p"
           },
           "conversion": {
-            "kind": "copies",
-            "x": "m29D7",
+            "kind": "pad",
+            "x": "lift-pairs-11",
             "y": "",
             "a": "1",
             "b": "1"
           },
           "exact_scores": {
-            "W": "268042298",
-            "S": "35184372088832",
-            "C": "268042269",
-            "L": "1072180636",
-            "P": "280473798180864"
+            "S": "98630501396816",
+            "P": "261239697941856",
+            "W": "6634721312",
+            "C": "35520",
+            "L": "126033"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 268042298 at n = 10^11 (copies of m29D7).",
+      "statement": "W = 6634721312 at n = 10^11 using the pad conversion for lift-pairs-11.",
       "score": {
-        "numerator": "268042298",
+        "numerator": "6634721312",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +75,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 35184372088832 bits at n = 10^11 (copies of m29D7).",
+      "statement": "S = 98630501396816 at n = 10^11 using the pad conversion for lift-pairs-11.",
       "score": {
-        "numerator": "35184372088832",
+        "numerator": "98630501396816",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +86,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 268042269 bits at n = 10^11 (copies of m29D7).",
+      "statement": "C = 35520 at n = 10^11 using the pad conversion for lift-pairs-11.",
       "score": {
-        "numerator": "268042269",
+        "numerator": "35520",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +97,9 @@
       ]
     },
     {
-      "statement": "Client work L = 1072180636 gates at n = 10^11 (copies of m29D7).",
+      "statement": "L = 126033 at n = 10^11 using the pad conversion for lift-pairs-11.",
       "score": {
-        "numerator": "1072180636",
+        "numerator": "126033",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +108,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 280473798180864 units at n = 10^11 (copies of m29D7).",
+      "statement": "P = 261239697941856 at n = 10^11 using the pad conversion for lift-pairs-11.",
       "score": {
-        "numerator": "280473798180864",
+        "numerator": "261239697941856",
         "denominator": "1"
       },
       "evidence": [
@@ -123,7 +123,7 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Test rank and setup circuits, scan native rank gates and emit exact costs for the declared tuple.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -166,47 +166,47 @@
         "k": 11,
         "pts": [
           {
-            "id": "m29D7",
-            "n0": "51143639040",
+            "id": "lift-pairs-11",
+            "n0": "101147415040",
             "s1": [
-              "17592186044416",
-              "4090",
-              "4090",
-              "134021120",
-              "29",
-              "122644713046016",
-              "29",
-              "134021120"
+              "98630501396816",
+              "104239",
+              "104239",
+              "3219048840",
+              "3219017760",
+              "162609196545040",
+              "4440",
+              "31080"
             ],
             "s2": [
-              "17592186044416",
-              "4090",
-              "4090",
-              "134021120",
-              "29",
-              "122644713046016",
-              "29",
-              "134021120"
+              "98630501396816",
+              "104239",
+              "104239",
+              "3219048840",
+              "3219017760",
+              "162609196545040",
+              "4440",
+              "31080"
             ],
-            "gq": "3449",
-            "gr": "536088537",
+            "gq": "32787",
+            "gr": "93246",
             "kc": "p",
             "kp": "p"
           }
         ],
         "conversion": {
-          "kind": "copies",
-          "x": "m29D7",
+          "kind": "pad",
+          "x": "lift-pairs-11",
           "y": "",
           "a": "1",
           "b": "1"
         },
         "claimed_scores": {
-          "W": "268042298",
-          "S": "35184372088832",
-          "C": "268042269",
-          "L": "1072180636",
-          "P": "280473798180864"
+          "S": "98630501396816",
+          "P": "261239697941856",
+          "W": "6634721312",
+          "C": "35520",
+          "L": "126033"
         }
       }
     }
